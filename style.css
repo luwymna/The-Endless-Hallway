@@ -41,6 +41,17 @@ kbd { border: 1px solid #888; padding: 1px 7px; border-radius: 3px; }
 #pause button:hover, #settingsBtn:hover { background: #7a0000; border-color: #ff3b3b; }
 #pause p.controls { font-size: 14px; color: #888; margin: 6px 0 0; }
 #settingsBtn.minor { font-size: 16px; padding: 8px 24px; border-color: #666; color: #aaa; }
+#tapesBtn.minor { font-family: inherit; font-size: 16px; padding: 8px 24px; background: #0a0a0a; border: 2px solid #666; color: #aaa; cursor: pointer; }
+#tapesBtn.minor:hover, #tapes button:hover { background: #7a0000; border-color: #ff3b3b; color: #fff; }
+#tapes { position: fixed; inset: 0; z-index: 21; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; }
+#tapes.hidden { display: none; }
+#tapes h2 { margin: 0; font-size: 40px; letter-spacing: .1em; color: #eee; }
+#tapelist { max-width: 640px; max-height: 60vh; overflow-y: auto; font-size: 17px; line-height: 1.5; color: #bbb; }
+#tapelist p { margin: 0 0 14px; } #tapelist p.lock { color: #555; } #tapelist b { color: #c33; letter-spacing: .08em; }
+#tapes button { font-family: inherit; font-size: 20px; letter-spacing: .1em; padding: 10px 34px; color: #fff; background: #0a0a0a; border: 2px solid #fff; cursor: pointer; }
+#tapeline { position: fixed; left: 50%; bottom: 26%; transform: translateX(-50%); width: min(560px, 88vw); text-align: center; font-size: 19px; line-height: 1.5; color: #cfc8a8;
+  background: rgba(0,0,0,.72); padding: 10px 16px; border: 1px solid #5a0f0f; opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 6; }
+#tapeline.show { opacity: 1; } #tapeline b { color: #c33; letter-spacing: .1em; }
 #subs { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); z-index: 5; padding: 4px 14px; background: rgba(0,0,0,.65); color: #ddd; font-size: 20px; letter-spacing: .06em; pointer-events: none; display: none; }
 body:not(.playing) #subs { display: none !important; }
 

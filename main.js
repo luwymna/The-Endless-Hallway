@@ -90,19 +90,20 @@
   rt.depthTexture = new THREE.DepthTexture(854, PSX_H);   // 24-bit depth: the default 16-bit buffer z-fights thin wall decals at range
   rt.depthTexture.type = THREE.UnsignedIntType;
   const post = {
-    u: { tex: { value: rt.texture }, time: { value: 0 }, res: { value: new THREE.Vector2(854, PSX_H) }, fx: { value: 1 }, dread: { value: 0 } }
+    u: { tex: { value: rt.texture }, time: { value: 0 }, res: { value: new THREE.Vector2(854, PSX_H) }, fx: { value: 1 }, dread: { value: 0 }, warp: { value: 0 } }
   };
   const postMat = new THREE.ShaderMaterial({
     uniforms: post.u, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: [
-      'uniform sampler2D tex; uniform float time; uniform vec2 res; uniform float fx; uniform float dread; varying vec2 vUv;',
+      'uniform sampler2D tex; uniform float time; uniform vec2 res; uniform float fx; uniform float dread; uniform float warp; varying vec2 vUv;',
       'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }',
       'void main(){',
       '  vec2 c = vUv - 0.5;',
       '  float d = dot(c, c);',
+      '  vec2 uv = 0.5 + c * (1.0 - warp * d * 0.8);',
       '  vec2 off = c * d * 0.02 * fx;',
-      '  vec3 col = vec3(texture2D(tex, vUv + off).r, texture2D(tex, vUv).g, texture2D(tex, vUv - off).b);',
+      '  vec3 col = vec3(texture2D(tex, uv + off).r, texture2D(tex, uv).g, texture2D(tex, uv - off).b);',
       '  col *= 1.0 - 0.07 * fx * (0.5 + 0.5 * sin(vUv.y * res.y * 3.14159));',
       '  col += (hash(floor(vUv * res)) - 0.5) * 0.045 * fx;',
       '  col *= 1.0 - smoothstep(0.12, 0.62, d * 1.6) * 0.6 * fx;',
@@ -540,6 +541,7 @@
   let torchOn = false;
   function setTorch(on) {
     torchOn = on;
+    if (on && typeof run !== 'undefined' && gameState === 'PLAYING') run.torch = true;
     beam.intensity = on ? 3.5 : 0;
   }
   fbxLoader.load('assets/DolphinTorch.fbx', model => {
@@ -645,6 +647,7 @@
       extraProps: [],
       prop: baseline ? Object.assign({}, baseline) : null,
       endMode: null,                              // null = black end
+      tape: null,                                 // tape log id to place on the floor, or null
       state: {}                                   // scratch space owned by the active anomaly
     };
   }
@@ -713,6 +716,55 @@
     return new THREE.MeshLambertMaterial({ map: tex });
   });
   const NOTE_SPOTS = [[1, 2], [1, 5], [1, 8], [1, 11], [-1, 4], [-1, 7], [-1, 10]];   // [side, segment], clear of doors
+
+  // ---- rules poster near the start: index 0 is correct, 1.. each hide one small typo (the "Rules poster typo" anomaly) ----
+  const RULES_LINES = ['RULES', '1. IF ANYTHING IS WRONG,', 'TURN BACK.', '2. IF NOTHING IS WRONG,', 'KEEP WALKING.', '3. NEVER RUN.', '4. DO NOT LOOK AT IT.', '5. FLOOR 0 IS THE EXIT.'];
+  const RULES_YS = [36, 88, 114, 160, 186, 232, 270, 298];
+  const RULES_TYPOS = [['TURN BACK', 'TRUN BACK'], ['KEEP WALKING', 'KEEP WALKNIG'], ['NEVER RUN', 'NEVER RUM'], ['LOOK AT IT', 'LOOK AT TI'],
+    ['FLOOR 0', 'FLOOR O'], ['ANYTHING', 'ANYTHIGN'], ['4. DO NOT', '5. DO NOT']];
+  const rulesGeo = new THREE.PlaneGeometry(1.0, 1.25);
+  const RULES = [null].concat(RULES_TYPOS).map(ty => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 320;
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.magFilter = THREE.NearestFilter;
+    return { c, ty, tex, mat: new THREE.MeshBasicMaterial({ map: tex, color: 0xc0c0c0 }) };
+  });
+  function drawRules(r) {
+    const g = r.c.getContext('2d');
+    g.fillStyle = '#d6cfb8'; g.fillRect(0, 0, 256, 320);
+    g.strokeStyle = '#5a0f0f'; g.lineWidth = 4; g.strokeRect(5, 5, 246, 310);
+    g.fillStyle = '#4a0c0c'; g.textBaseline = 'middle';
+    let px = 20;
+    do { g.font = px + 'px HomeVideo, monospace'; } while (RULES_LINES.some(l => g.measureText(l).width > 220) && --px > 8);
+    RULES_LINES.forEach((ln, i) => {
+      const txt = r.ty ? ln.replace(r.ty[0], r.ty[1]) : ln;
+      g.textAlign = i === 0 ? 'center' : 'left';
+      g.fillText(txt, i === 0 ? 128 : 18, RULES_YS[i]);
+    });
+    r.tex.needsUpdate = true;
+  }
+  RULES.forEach(drawRules);
+  if (document.fonts && document.fonts.load) document.fonts.load('20px HomeVideo').then(() => RULES.forEach(drawRules));
+
+  // ---- tape recorder: a collectible on the floor, picked up by walking past it ----
+  const tapeMats = { body: new THREE.MeshBasicMaterial({ color: 0x555a62 }), reel: new THREE.MeshBasicMaterial({ color: 0xc4c8ce }), led: new THREE.MeshBasicMaterial({ color: 0xff2a2a }) };
+  const tapeGeos = { body: new THREE.BoxGeometry(0.36, 0.1, 0.24), reel: new THREE.CylinderGeometry(0.05, 0.05, 0.02, 10), led: new THREE.BoxGeometry(0.03, 0.02, 0.03) };
+  const TAPES = [
+    ['TAPE 1', 'Day one. The night manager says the corridor repeats. I laughed. He did not.'],
+    ['TAPE 2', 'If a door is wrong, it is wrong. Do not ask why. Turn around and go back.'],
+    ['TAPE 3', 'I counted the floors going down. Seven. Then a number that is not a floor.'],
+    ['TAPE 4', 'There is a figure at the end sometimes. Do not walk toward it. It only wants you to look.'],
+    ['TAPE 5', 'I turned back on a normal hall once. The hall was fine. I was not. It remembers you being afraid.'],
+    ['TAPE 6', 'Floor 0 is a door at the end of a plain corridor. I never got that far. If you are hearing this, you might.']
+  ];
+  function makeTape(id) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(tapeGeos.body, tapeMats.body); b.position.y = 0.05; g.add(b);
+    const reels = [-0.08, 0.08].map(x => { const r = new THREE.Mesh(tapeGeos.reel, tapeMats.reel); r.position.set(x, 0.105, 0); g.add(r); return r; });
+    const led = new THREE.Mesh(tapeGeos.led, tapeMats.led); led.position.set(0.14, 0.11, 0.09); g.add(led);
+    g.userData = { id, reels, led, got: false };
+    g.rotation.y = 0.5;
+    return g;
+  }
 
   // ---- props: built from shared unit boxes/cylinders, local +z is the front, origin on the floor ----
   const PG = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), cone: new THREE.CylinderGeometry(0.1, 0.5, 1, 8) };
@@ -916,14 +968,14 @@
   const LOCKER_RANGES = { '1': [7, 8], '-1': [6, 7] };
   const lockerGeo = new THREE.BoxGeometry(0.4, 1.9, 0.38);
   function zoneDecor(zone) {
-    const d = { numbers: null, clock: null, exitSign: null };
+    const d = { numbers: null, clock: null, exitSign: null, rules: 0 };
     if (zone.name === 'hotel') d.numbers = DOOR_ORDER.map((k, i) => 101 + i);
     if (zone.name === 'office') d.clock = 0;
     if (zone.name === 'hospital') d.exitSign = 'on';
     return d;
   }
 
-  let hall = null, figureShown = false, hasFigure = false;
+  let hall = null, figureShown = false, hasFigure = false, tapeObj = null;
   let refs = null;                    // handles into the current hall, for anomalies
   let hallDisposables = [];           // per-hallway clones (textures/materials), freed on the next spawn
   const M = (cfg, key) => (cfg.mats && cfg.mats[key]) || MAT_ZONES[cfg.zone.name][key];
@@ -939,7 +991,8 @@
     hall = new THREE.Group();
     refs = { doors: [], lamps: {}, pivots: {}, ceilings: [], walls: [], floors: [], farEnd: null, nearEnd: null, sign: null, props: [], segs: cfg.segs };
     const NT = cfg.segs, Wd = cfg.width, sx = Wd / W;
-    const add = (geo, mat, x, y, z, ry) => {
+    tapeObj = null;
+    const add =(geo, mat, x, y, z, ry) => {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
       if (ry) m.rotation.y = ry;
@@ -1004,6 +1057,12 @@
         } else add(clockGeo, CLOCK_MATS[dc.clock], cx, 2.4, cz, cry);
       }
       if (dc.exitSign) refs.exitSign = add(signExitGeo, EXIT_MAT, 0, 2.6, -NT * SEG + 0.06);
+      add(rulesGeo, RULES[dc.rules || 0].mat, mir * (Wd / 2 - 0.03), 1.65, -3.4, -mir * Math.PI / 2);
+    }
+    if (cfg.tape !== null && !cfg.escape) {
+      tapeObj = makeTape(cfg.tape);
+      tapeObj.position.set(-0.8 * mir, 0, segZ(1));
+      hall.add(tapeObj);
     }
     if (cfg.lockers) {
       const side = cfg.lockers, [a, b] = LOCKER_RANGES[String(side)];
@@ -1276,23 +1335,33 @@
         c.RT.step = m === 'slow' ? 0.5 : m === 'fast' ? 2 : 1;
         c.RT.stepDelay = m === 'late' ? 0.45 : 0;
       } },
+    // Effects of these three build up from ~7 m to ~19 m and then stay, so they are also visible on the way back.
     { name: 'FOV drift', difficulty: 3, weight: 1,
-      apply(cfg) { cfg.state.target = Math.random() < 0.5 ? 86 : 54; },
+      apply(cfg) { cfg.state.mode = pick(['zoomIn', 'zoomOut', 'fisheye']); cfg.state.p = 0; },
       update(dt, c) {
-        const p = Math.max(0, Math.min(1, -c.z / L));
-        const f = FOV0 + (c.cfg.state.target - FOV0) * p;
+        const st = c.cfg.state;
+        st.p = Math.max(st.p, Math.max(0, Math.min(1, (-c.z - 7) / 12)));
+        const f = st.mode === 'zoomIn' ? FOV0 - 18 * st.p : st.mode === 'zoomOut' ? FOV0 + 18 * st.p : FOV0 + 10 * st.p;
         if (Math.abs(f - c.camera.fov) > 0.05) { c.camera.fov = f; c.camera.updateProjectionMatrix(); }
+        post.u.warp.value = st.mode === 'fisheye' ? 3.2 * st.p : 0;
       } },
     { name: 'Head bob change', difficulty: 2, weight: 1,
-      apply(cfg) { cfg.state.bob = Math.random() < 0.5 ? 3.2 : 0; },
-      start(c, cfg) { c.RT.bob = cfg.state.bob; } },
-    { name: 'Fog shift', difficulty: 2, weight: 1,
-      apply() {},
+      apply(cfg) { cfg.state.bob = Math.random() < 0.5 ? 3.2 : 0; cfg.state.p = 0; },
       update(dt, c) {
-        const p = Math.max(0, Math.min(1, (-c.z - 10) / 10));   // builds up between 10 m and 20 m
-        c.scene.fog.near = FOG_NEAR0 - 4 * p;
-        c.scene.fog.far = FOG_FAR0 - 17 * p;
-        c.scene.fog.color.setRGB(0.16 * p, 0.02 * p, 0.02 * p).lerp(FOG_TMP.setHex(zoneCur.fog), 1 - p);
+        const st = c.cfg.state;
+        st.p = Math.max(st.p, Math.max(0, Math.min(1, (-c.z - 7) / 8)));
+        c.RT.bob = 1 + (st.bob - 1) * st.p;
+      } },
+    { name: 'Fog shift', difficulty: 2, weight: 1,
+      apply(cfg) { cfg.state.mode = pick(['thicken', 'clear']); cfg.state.p = 0; },
+      update(dt, c) {
+        const st = c.cfg.state, f = c.scene.fog;
+        st.p = Math.max(st.p, Math.max(0, Math.min(1, (-c.z - 7) / 10)));
+        const p = st.p;
+        if (st.mode === 'thicken') {
+          f.near = FOG_NEAR0 - 4 * p; f.far = FOG_FAR0 - 17 * p;
+          f.color.setRGB(0.16 * p, 0.02 * p, 0.02 * p).lerp(FOG_TMP.setHex(zoneCur.fog), 1 - p);
+        } else { f.near = FOG_NEAR0 + 18 * p; f.far = FOG_FAR0 + 32 * p; }   // the fog lifts and the whole hall shows
       } },
     returnTrip('Door opens behind you', 2, 'door'),
     returnTrip('Prop appears behind you', 2, 'prop'),
@@ -1349,6 +1418,7 @@
         const st = c.cfg.state, sg = c.refs.exitSign; if (!sg) return;
         st.t -= dt; if (st.t <= 0) { st.t = 0.05 + Math.random() * 0.35; sg.visible = Math.random() > 0.4; }
       } },
+    { name: 'Rules poster typo', difficulty: 3, weight: 1.3, apply(cfg) { cfg.decor.rules = 1 + Math.floor(Math.random() * RULES_TYPOS.length); } },
     { name: 'Lit end door', difficulty: 2, weight: 1, apply(cfg) { cfg.endMode = 'door'; } },
     { name: 'Elevator at the end', difficulty: 2, weight: 1, apply(cfg) { cfg.endMode = 'elevator'; } },
     { name: 'Window at the end', difficulty: 3, weight: 1, apply(cfg) { cfg.endMode = 'window'; } }
@@ -1471,7 +1541,6 @@
   scene.add(stalk.group);
   function hideStalker() {
     stalk.on = false; stalk.idle = 0; stalk.away = 0; stalk.warned = false;
-    if (stalk.hbLoop) { stalk.hbLoop.stop(); stalk.hbLoop = null; }
     stalk.group.visible = false;
     post.u.dread.value = 0;
   }
@@ -1480,7 +1549,6 @@
     let z = pz + dir * 14;
     if (!ok(z)) z = pz - dir * 14;
     stalk.z = z; stalk.on = true; stalk.away = 0; stalk.hb = 0;
-    stalk.hbLoop = Audio3.loop('heartbeat', 0.2);
     stalk.group.position.set(0, 0, z);
     stalk.group.rotation.y = pz > z ? 0 : Math.PI;   // faces the player
     stalk.group.visible = true;
@@ -1519,15 +1587,32 @@
     stalk.group.rotation.y = pz > stalk.z ? 0 : Math.PI;
     const close = Math.max(0, Math.min(1, 1 - dist / 14));
     post.u.dread.value = 0.25 + 0.65 * close;
-    if (stalk.hbLoop) stalk.hbLoop.set(0.25 + 0.7 * close, 0.85 + 0.45 * close);
-    else if ((stalk.hb -= dt) <= 0) { stalk.hb = 1.1 - 0.65 * close; Audio3.heartbeat(0.25 + 0.4 * close); }
+    if (!Audio3.has('heartbeat') && (stalk.hb -= dt) <= 0) { stalk.hb = 1.1 - 0.65 * close; Audio3.heartbeat(0.25 + 0.4 * close); }
     if (dist < 1.1) caught();
+  }
+
+  // Sanity-linked mix: stress comes from lives lost and the stalker's dread. As it rises the footsteps fade
+  // and a heartbeat loop swells and speeds up. At full health in a calm hallway it is silent and steps are normal.
+  let stressSm = 0, hbMix = null;
+  function stressNow() {
+    if (gameState !== 'PLAYING' && gameState !== 'PAUSE') return 0;
+    const lost = MAX_LIVES - lives;
+    return Math.min(1, lost * 0.22 + post.u.dread.value * 0.9);
+  }
+  function updateMix(dt) {
+    const target = paused ? stressSm : stressNow();
+    stressSm += (target - stressSm) * Math.min(1, dt * 1.5);
+    footstepSound.volume = Math.max(0, Math.min(1, (save.steps / 100) * (1 - 0.75 * stressSm)));
+    if (stressSm > 0.06 && Audio3.has('heartbeat')) {
+      if (!hbMix) hbMix = Audio3.loop('heartbeat', 0);
+      if (hbMix) hbMix.set(Math.min(1, 1.0 * stressSm), 0.8 + 0.6 * stressSm);
+    } else if (hbMix && stressSm <= 0.06) { hbMix.stop(); hbMix = null; }
   }
 
   function resetRuntime() {
     hideStalker();
     RT.fov = FOV0; RT.speed = 1; RT.bob = 1; RT.step = 1; RT.stepDelay = 0;
-    camera.fov = FOV0; camera.updateProjectionMatrix();
+    camera.fov = FOV0; camera.updateProjectionMatrix(); post.u.warp.value = 0;
     scene.fog.near = FOG_NEAR0; scene.fog.far = FOG_FAR0; scene.fog.color.setHex(zoneCur.fog);
     footstepSound.playbackRate = 1;
     camera.rotation.z = 0;
@@ -1626,8 +1711,13 @@
     else if (anomaliesDone >= NEED) isAnomaly = false;
     const cfg = normalConfig('hotel');
     cfg.escape = escapeMode;
+    const nextTape = TAPES.findIndex((t, i) => save.tapes.indexOf(i) < 0);
+    if (!escapeMode && nextTape >= 0 && (PARAMS.has('tape') || (!DEBUG && normalsDone + anomaliesDone >= 1 && Math.random() < 0.3))) cfg.tape = nextTape;
     if (FORCED && anomaliesDone < NEED && !escapeMode) isAnomaly = true;   // debug: always anomalous
     current = isAnomaly ? (FORCED || pickAnomaly()) : null;
+    // every run gets at least one perception anomaly (FOV drift, Fog shift or Head bob change), due after run.percAt anomalies
+    if (current && !FORCED && !DEBUG && !run.perc && anomaliesDone >= run.percAt) current = ANOMALIES.find(a => a.name === pick(PERCEPTION));
+    if (current && PERCEPTION.indexOf(current.name) >= 0) run.perc = true;
     lastAnomaly = current;
     curCfg = cfg;
     if (current) { current.apply(cfg); activeAnom = current; }
@@ -1651,7 +1741,10 @@
   }
 
   // turnedBack: true if the player went back to the start, false if they reached the far end
+  const PERCEPTION = ['FOV drift', 'Fog shift', 'Head bob change'];
+  const run = { torch: false, backs: 0, last: null, perc: false, percAt: 3 };
   function resolve(turnedBack) {
+    if (turnedBack) run.backs++;
     hideStalker();
     startAnomalyAudio(null);
     if (activeAnom && activeAnom.stop) activeAnom.stop(ctx);
@@ -1667,6 +1760,7 @@
       pauseT = 1.3;
     } else {
       lives--;
+      run.last = { missed: hadAnomaly, name: hadAnomaly ? current.name : '' };
       triggerJumpScare();
       say(hadAnomaly ? 'You missed it: ' + current.name + '!' : 'Nothing was wrong!', '#f87171');
       pauseT = SCARE_DURATION + 0.3;
@@ -1677,7 +1771,31 @@
   }
 
   function showStats() {
-    $('stats').textContent = 'Best: ' + save.best + '/' + (2 * NEED) + ' hallways   Anomalies found: ' + save.unlocked.length + '/' + ANOMALIES.filter(a => !a.blur).length + (memLine() ? '   ' + memLine() : '');
+    $('stats').textContent = 'Best: ' + save.best + '/' + (2 * NEED) + ' hallways   Anomalies found: ' + save.unlocked.length + '/' + ANOMALIES.filter(a => !a.blur).length + '   Endings: ' + save.endings.filter(x => x !== 'dead').length + '/4   Tapes: ' + save.tapes.length + '/' + TAPES.length + (memLine() ? '   ' + memLine() : '');
+  }
+
+  // The ghost speaks according to how the run ended.
+  const DEATH_LINES = {
+    'Figure in the dark': 'It stood behind you the whole walk. You never looked.',
+    'Knocking door': 'Something knocked. You kept walking. It stopped asking politely.',
+    'Ghost whisper': 'It whispered and you did not listen.',
+    'Phone ringing': 'The phone rang for you. Nobody picked up.',
+    'Rules poster typo': 'The rules were wrong, and you read them anyway.',
+    'Left behind': 'You looked away. It rearranged the hall while you were gone.',
+    'Lights out': 'In the dark you trusted your feet. They led you to it.',
+    'Missing floor tiles': 'There was a hole in the floor. You walked over it like it was nothing.'
+  };
+  function endingFor(win) {
+    if (win) {
+      const perfect = lives === MAX_LIVES, dark = !run.torch;
+      if (perfect) return { id: 'perfect', title: 'PERFECT RUN', msg: 'Twenty hallways. Not one mistake.' + (dark ? ' Not even a flashlight.' : '') + '<br>The green door opens on floor 0.<br>Something behind you almost smiles.' };
+      if (dark) return { id: 'nohint', title: 'NO LIGHT', msg: 'You never switched the flashlight on. You came down seven floors by eye alone.<br>The green door opens on floor 0.' };
+      return { id: 'escaped', title: 'FLOOR 0', msg: 'You read all 20 hallways and came down from floor 7.<br>The green door opens on floor 0. You are out.' };
+    }
+    if (run.backs === 0) return { id: 'neverback', title: 'NEVER TURNED BACK', msg: 'You walked to the end of every hallway you were given.<br>Nobody ever told you that you could go back. Nobody had to.' };
+    const l = run.last;
+    if (l && l.missed) return { id: 'dead', title: 'GAME OVER', msg: 'You missed: ' + l.name.toUpperCase() + '.<br>' + (DEATH_LINES[l.name] || 'It was right there. It watched you walk past.') };
+    return { id: 'dead', title: 'GAME OVER', msg: 'There was nothing wrong.<br>You ran from an empty hallway. Now it knows you are afraid.' };
   }
 
   function endGame(win) {
@@ -1687,8 +1805,10 @@
     document.body.classList.remove('playing');
     $('controls').style.display = 'none';
     Audio3.stopIntro();
-    $('title').textContent = win ? 'FLOOR 0' : 'GAME OVER';
-    $('msg').innerHTML = win ? 'You read all 20 hallways and came down from floor 7.<br>The green door opens on floor 0. You are out.' : 'The hallway never ends.';
+    const e = endingFor(win);
+    if (save.endings.indexOf(e.id) < 0) { save.endings.push(e.id); writeSave(); showStats(); }
+    $('title').textContent = e.title;
+    $('msg').innerHTML = e.msg;
     startBtn.textContent = 'PLAY AGAIN';
     $('overlay').classList.remove('hidden');
     Audio3.playMenu();
@@ -1698,6 +1818,7 @@
     if (gameState !== 'MENU' && gameState !== 'OVER') return;
     document.body.classList.add('playing');
     lives = MAX_LIVES; normalsDone = +PARAMS.get('round') || 0; anomaliesDone = 0;
+    run.torch = false; run.backs = 0; run.last = null; run.perc = false; run.percAt = 2 + Math.floor(Math.random() * 7);
     rollBaseline();
     save.plays++; writeSave(); ghostSays();
     Audio3.unlock();
@@ -1729,7 +1850,7 @@
 
   // ---- settings (saved) and pause ----
   const SAVE_KEY = 'hallway.save.v1';
-  const save = Object.assign({ best: 0, unlocked: [], vol: 80, steps: 50, bright: 100, sens: 100, subs: true, plays: 0, bestRun: 0 },
+  const save = Object.assign({ best: 0, unlocked: [], vol: 80, steps: 50, bright: 100, sens: 100, subs: true, plays: 0, bestRun: 0, tapes: [], endings: [] },
     (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
   function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
   function applySettings() {
@@ -1873,12 +1994,38 @@
     }
   });
 
+  // ---- tape logs: walking over the recorder collects it and plays its text; the menu lists collected tapes ----
+  let tapeShowT = 0;
+  function updateTape(dt) {
+    if (tapeShowT > 0 && (tapeShowT -= dt) <= 0) $('tapeline').classList.remove('show');
+    if (!tapeObj || tapeObj.userData.got || gameState !== 'PLAYING') return;
+    tapeObj.userData.led.visible = Math.sin(performance.now() / 220) > -0.3;
+    if (Math.abs(camera.position.z - tapeObj.position.z) > 0.9) return;
+    tapeObj.userData.got = true; tapeObj.visible = false;
+    const id = tapeObj.userData.id;
+    if (save.tapes.indexOf(id) < 0) { save.tapes.push(id); writeSave(); showStats(); }
+    Audio3.play('success', { volume: 0.35, rate: 0.6 });
+    const el = $('tapeline');
+    el.innerHTML = '<b>' + TAPES[id][0] + '</b><br>' + TAPES[id][1];
+    el.classList.add('show'); tapeShowT = 7;
+    subtitle('[tape recorder click]', 1.6);
+  }
+  function openTapes() {
+    $('tapelist').innerHTML = TAPES.map((t, i) => save.tapes.indexOf(i) >= 0
+      ? '<p><b>' + t[0] + '</b><br>' + t[1] + '</p>' : '<p class="lock"><b>' + t[0] + '</b><br>? ? ?</p>').join('');
+    $('tapes').classList.remove('hidden');
+  }
+  $('tapesBtn').addEventListener('click', openTapes);
+  $('tapesClose').addEventListener('click', () => $('tapes').classList.add('hidden'));
+
   // ---- loop ----
   let last = performance.now(), flickerT = 0;
   function frame(now) {
     const dt = paused ? 0 : Math.min((now - last) / 1000, 0.1);
     last = now;
     fwTick(dt);
+    updateTape(dt);
+    updateMix(dt);
     if (subT > 0 && (subT -= dt) <= 0) $('subs').style.display = 'none';
 
     if (flicker && gameState === 'PLAYING') {
@@ -1981,7 +2128,7 @@
         cleanupAnomaly();
         if (scene.children.length !== baseKids) { row.ok = false; row.notes.push('scene children ' + scene.children.length + ' vs ' + baseKids); }
         const bad = [];
-        if (camera.fov !== FOV0) bad.push('fov'); if (RT.speed !== 1) bad.push('speed'); if (RT.bob !== 1) bad.push('bob');
+        if (camera.fov !== FOV0 || post.u.warp.value !== 0) bad.push('fov'); if (RT.speed !== 1) bad.push('speed'); if (RT.bob !== 1) bad.push('bob');
         if (footstepSound.playbackRate !== 1) bad.push('stepRate'); if (scene.fog.far !== FOG_FAR0) bad.push('fog');
         if (camera.rotation.z !== 0) bad.push('roll');
         lights.forEach((pl, i) => { if (pl.position.z !== segZ(LIGHT_SEGS[i]) || pl.position.y !== H - 0.3) bad.push('lamp' + i); });
