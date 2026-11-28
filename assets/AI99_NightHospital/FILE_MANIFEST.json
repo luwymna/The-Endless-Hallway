@@ -1,0 +1,230 @@
+{
+  "FILE_LIST.txt": {
+    "bytes": 1443,
+    "sha256": "4d28fb370dab5c86e6b807acd5b3f8894ab41bdc30ffa3f1fcc08d6e83e7db3f"
+  },
+  "GLTF_VALIDATION.json": {
+    "bytes": 64758,
+    "sha256": "8adc6e61df9a9b8ffe459a07026fe7935767b4dce151ea0a30b31a3948c75cdd"
+  },
+  "LAYOUT_CHECK.json": {
+    "bytes": 8944,
+    "sha256": "14fd4908f922e19ff5a7204bf04b026e4007179dd30fb6bb1bcfb464003c021c"
+  },
+  "LICENSE.txt": {
+    "bytes": 2236,
+    "sha256": "8f514154de118e256bfaa34d81e2c9dcfaa8c5d9754b0ec7584ea89b716e2298"
+  },
+  "LISTING_DRAFT.md": {
+    "bytes": 1627,
+    "sha256": "171093f5282d8ccf77b1411cab212758722bc41e5238a51feb9ff5b33b35805e"
+  },
+  "parts/01_LinoleumTileStrip6x2m.glb": {
+    "bytes": 20080,
+    "sha256": "c73265a42965250a61c74ada95f6c89224a9c038b0dab3500b59f63a95c9c3e8"
+  },
+  "parts/02_WaitingRoomShell.glb": {
+    "bytes": 15508,
+    "sha256": "790fa805cc21134cb013f77137a8b78a0ad558f761306d459c3aff49446d25b4"
+  },
+  "parts/03_AcousticCeilingStrip.glb": {
+    "bytes": 14336,
+    "sha256": "a3affa16027147456d56c6d5e3245e4ed9e7f16c611b1b99a81633ccdd2f3b47"
+  },
+  "parts/04_NightReceptionCounter.glb": {
+    "bytes": 22496,
+    "sha256": "e587d68b131ea938e84970b4c8c169e89d7d73e143a894d22f90ef9365d8098e"
+  },
+  "parts/05_LitReceptionWindow.glb": {
+    "bytes": 42272,
+    "sha256": "05f04b0858debf28c4f2bcf46203f8c8c827d66f18212b7c1b90cf5a0823114c"
+  },
+  "parts/06_ThreeLinkedWaitingSeats.glb": {
+    "bytes": 95724,
+    "sha256": "3816ef9263e0112c912b51753c97b08f57dcedac8126c87417cd8165647d0e4b"
+  },
+  "parts/07_TwoLinkedWaitingSeats.glb": {
+    "bytes": 76060,
+    "sha256": "d843566702aa6795c4519b3aab201c0f01ff37fe4b770f2e47eef4d0e5bb7869"
+  },
+  "parts/08_StaticQueueDisplay.glb": {
+    "bytes": 20672,
+    "sha256": "a11b5af32258e4bc3bc46c6163c3db5a223e5ecadad1de11d3fc593c6d8591eb"
+  },
+  "parts/09_TicketPedestal.glb": {
+    "bytes": 27828,
+    "sha256": "4f745009b2fbf1d11673d61fc000b2e6a2ddd7d5285db2d58600a58496a5b009"
+  },
+  "parts/10_MagazinePocketRack.glb": {
+    "bytes": 57564,
+    "sha256": "dc7efea59592ffe47d9cea3a7a7577ae3a9532119c3d4cb22787a1fb0870dc94"
+  },
+  "parts/11_CompactDrinkVending.glb": {
+    "bytes": 80804,
+    "sha256": "93681644aca0230729e7a45e90c6dacd7713d0985cf6f8d88db2b1b8e3c63d50"
+  },
+  "parts/12_GrilleFluorescent.glb": {
+    "bytes": 19488,
+    "sha256": "115738c1fa04904bbc025a5ceb57555795768e37656d5ad800b80c69c855a42e"
+  },
+  "parts/13_DarkGrilleFluorescent.glb": {
+    "bytes": 19536,
+    "sha256": "38f0c2a3ed6a00d1bd7b65b83e566b48617409990e919d41ca411b3256802ceb"
+  },
+  "parts/14_DarkCorridorOpening.glb": {
+    "bytes": 23000,
+    "sha256": "13fdd8c78c2012cd31bcb97f2a0659fee62203e9e93f55056dd64013c5580ffb"
+  },
+  "parts/15_AfterHoursEntrance.glb": {
+    "bytes": 33676,
+    "sha256": "fe93c7bb94b30a598c952a627dc708bc6584eab7dc9f26193d74bfe431831aa6"
+  },
+  "parts/16_ClinicWallClock.glb": {
+    "bytes": 32912,
+    "sha256": "b602e50a1451d66b4148904b5cdab08bd02895d358a3680c9f5e5558ba95de18"
+  },
+  "parts/17_SlotWasteBin.glb": {
+    "bytes": 19392,
+    "sha256": "974918544b45af056903f4aeb37615e5b73393b6c0d50dceded604608d4fca41"
+  },
+  "parts/18_NoticeBoard.glb": {
+    "bytes": 29080,
+    "sha256": "a4578734ea7790efee5900f65ab17638cd89b63779161820fda7f8315ef6d99a"
+  },
+  "parts/19_HandGelStand.glb": {
+    "bytes": 26148,
+    "sha256": "a4c3792b79083b518c7ebe52cc6772306a7496d45730231481c61074b2b3d701"
+  },
+  "parts/20_FormsClipboard.glb": {
+    "bytes": 21228,
+    "sha256": "d76cdeefa05415b1b3f07764ba91d22fe22e4497b7a66ffd530bc622eb176123"
+  },
+  "parts/21_WaitingSideTable.glb": {
+    "bytes": 18096,
+    "sha256": "f528e103d74b3c3f90d87a3fde3c9d493a706958d148aa2e539077da700819ca"
+  },
+  "parts/22_EntranceRibbedMat.glb": {
+    "bytes": 12332,
+    "sha256": "9e43e1f472f5448c86b231f56acc7cb41d09d3508a7c131abc989c2fb2a4ec94"
+  },
+  "PARTS.csv": {
+    "bytes": 1621,
+    "sha256": "b80df4d561ad647220f9e9ed75f170b1279fd31ed05bce210c652e8fb1c222f1"
+  },
+  "PARTS.json": {
+    "bytes": 3081,
+    "sha256": "78479d645a9663d58f78fe56334b928cb14c8ea102b050a3a60530a9e15f1232"
+  },
+  "PARTS.md": {
+    "bytes": 2133,
+    "sha256": "032c790f288337a3ec00b4cf40e5d49144a315accb1d1f958dcd770f837d14c4"
+  },
+  "PLACEMENT.json": {
+    "bytes": 2439,
+    "sha256": "c5be2ca03410835dbfa0c6b06858ab4c1fafd80cfda5c69c014cd4891ed2b0dd"
+  },
+  "previews/01_Night_Overview.png": {
+    "bytes": 1847899,
+    "sha256": "953b04e74e11ce02d3d0bf38d7118b727bad1dd8c4dcf5342251707b694b5e16"
+  },
+  "previews/02_Reception_Closeup.png": {
+    "bytes": 1619124,
+    "sha256": "2ca2d171c9f03b5d562ce66a89339cd401a3b0527fdb63790167c0f50db8b0cf"
+  },
+  "previews/03_Bright_Inspection.png": {
+    "bytes": 1964046,
+    "sha256": "d75c4051c08c4bcf49529faa2090f6f0a999a1bdf68996f1f1a2e43ae2982b73"
+  },
+  "previews/04_Reverse_Waiting.png": {
+    "bytes": 1559451,
+    "sha256": "52d8280c1b1a294c0d0be19a05d2f05f898e594800bec0ebffcd23928624e316"
+  },
+  "previews/Cover_630x500.png": {
+    "bytes": 557233,
+    "sha256": "b967e277cbec638defce46ebb0ef09ff7e88b6b7ccd19b4e3a00acccbc8ccad7"
+  },
+  "PSX_NightHospital.blend": {
+    "bytes": 1821648,
+    "sha256": "740f984b576bea2c4aeb5966dbc89c156eb8a14726089247fb0def8c00291690"
+  },
+  "QA_REPORT.json": {
+    "bytes": 59648,
+    "sha256": "9aed1882b9e454729ddcd26f47a22e3a651b464d398dc580f9740aa5e626f60a"
+  },
+  "README.md": {
+    "bytes": 7133,
+    "sha256": "05c7bd05c934f7b48a296e169bdba232be806156d6c914368d1745a939460a6e"
+  },
+  "scenes/Hospital_Night_Waiting.glb": {
+    "bytes": 601672,
+    "sha256": "868c9c17b9c5e1ea8dfc766e8c698329c0b05a706e6bacf609fcb8102bd63a28"
+  },
+  "textures/blue.png": {
+    "bytes": 1284,
+    "sha256": "90fab964b02cf1d60f249af5697dcf4a3f8b1d313ad0c92f69cd30ff1bb344f5"
+  },
+  "textures/cup.png": {
+    "bytes": 1181,
+    "sha256": "f26bf349da78c1af1e81cc335fd102760411cbdc827f77db791a0dafe909de4c"
+  },
+  "textures/dark.png": {
+    "bytes": 1326,
+    "sha256": "b0ea3bacf6cea6bbfaec8733877e9f6d2954aab0625e8f46e22751f4061fd25f"
+  },
+  "textures/dim.png": {
+    "bytes": 1271,
+    "sha256": "903dd1d67d60341d03ec2e069de7dd097a2c0760daefd00133579b6483f6bd2a"
+  },
+  "textures/floor.png": {
+    "bytes": 1242,
+    "sha256": "e6ac2342a6bcf74ff47afe0e981d74d3d08fe0cc1dc38bae3f107a7d1db1f054"
+  },
+  "textures/glass.png": {
+    "bytes": 1217,
+    "sha256": "d65e2e1e6ad1798416d5263dd2cf0bdfdf1be4a73120c4708c89cb9a2f39521c"
+  },
+  "textures/light.png": {
+    "bytes": 1134,
+    "sha256": "3799e2db42b8371c00cde0e87398032712c96c1e02bfadaaed2fd317d86fc925"
+  },
+  "textures/metal.png": {
+    "bytes": 1183,
+    "sha256": "14f6b0d721c571a22591252bb19aaac2dce3ec98864b1ec37ca993fa98a758b4"
+  },
+  "textures/night.png": {
+    "bytes": 1319,
+    "sha256": "5ae93b0bbf7e9a6af9db29af7b3ad369a0ad8e84fae2e66ea2d9b0237b0952d8"
+  },
+  "textures/paper.png": {
+    "bytes": 1152,
+    "sha256": "c89e0b5df7c4e0e87a2c660ee3e263a519dcc2aeef202f3e99b46c44f21bf825"
+  },
+  "textures/red.png": {
+    "bytes": 1256,
+    "sha256": "c7611912c76f12d0076d24386078a65b93cf3a5f2042b3578fc4a7f853b29ffb"
+  },
+  "textures/seam.png": {
+    "bytes": 1205,
+    "sha256": "f7b1757d5167e1bb734068b6dcd1a01b7c017904b238848d7a8dcf38f96f76ba"
+  },
+  "textures/seat.png": {
+    "bytes": 1280,
+    "sha256": "1e4dbf8dba37f9a56f7110e7bcce0ee3746247c9166584a5b9ee96424b89077a"
+  },
+  "textures/tile.png": {
+    "bytes": 1209,
+    "sha256": "89b33f13c8148e39ea800706ddd8185c1a53135a2836b4f340bbb642bb3e315a"
+  },
+  "textures/trim.png": {
+    "bytes": 1240,
+    "sha256": "50aee6a095bc4da7d33972a9f6028276ac28a1896993708da00455eb6e02edc9"
+  },
+  "textures/wall.png": {
+    "bytes": 1176,
+    "sha256": "c2a9ac603ee25f06be5a6f3f6a7fb1560fcaa46789565399b958bfa95d079e36"
+  },
+  "textures/warm.png": {
+    "bytes": 1190,
+    "sha256": "c39503147b02cc99d4990ca389480a4c1e8b464e4166213221db4e7c8607066e"
+  }
+}

@@ -1,0 +1,62 @@
+# Blender 5.1.0 MTL File: 'PSX_Hospital_Master.blend'
+# www.blender.org
+
+newmtl M_S_FrameDark
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../../Textures/T_S_FrameDark.png
+
+newmtl M_S_Steel
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../../Textures/T_S_Steel.png
+
+newmtl M_chrome
+Ns 562.500000
+Ka 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd ../../../Textures/T_chrome.png
+
+newmtl M_door_oak
+Ns 202.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../../Textures/T_door_oak.png
+
+newmtl M_glass_dark
+Ns 902.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../../Textures/T_glass_dark.png
+
+newmtl M_inox
+Ns 302.500000
+Ka 0.550000 0.550000 0.550000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd ../../../Textures/T_inox.png

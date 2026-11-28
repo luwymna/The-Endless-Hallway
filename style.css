@@ -1,0 +1,71 @@
+@font-face {
+  font-family: 'HomeVideo';
+  src: url('assets/fonts/Web Open Font Format (.woff)/HomeVideo-Regular.woff2') format('woff2'),
+       url('assets/fonts/Web Open Font Format (.woff)/HomeVideo-Regular.woff') format('woff'),
+       url('assets/fonts/TrueType (.ttf)/HomeVideo-Regular.ttf') format('truetype');
+  font-display: block;
+}
+html { background: #000; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'HomeVideo', monospace; color: #ddd; user-select: none; }
+button, kbd { font-family: inherit; }
+canvas { display: block; }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 24px; font-size: 22px; pointer-events: none; text-shadow: 0 0 6px #000; }
+#feedback { position: fixed; top: 70px; left: 0; right: 0; text-align: center; font-size: 28px; height: 36px; pointer-events: none; text-shadow: 0 0 8px #000; }
+#hint { position: fixed; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 16px; opacity: .7; pointer-events: none; text-shadow: 0 0 6px #000; }
+
+/* HUD is only visible while playing */
+body:not(.playing) #hud, body:not(.playing) #feedback, body:not(.playing) #hint { display: none; }
+
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 26px; padding: 24px; box-sizing: border-box; }
+#overlay.hidden { display: none; }
+#overlay h1 { margin: 0; font-size: clamp(36px, 8vw, 84px); letter-spacing: .08em; color: #eee; text-shadow: 3px 0 #7a0000, -3px 0 #003a5c; animation: jitter 3.5s infinite steps(1); }
+#overlay p { margin: 0; max-width: 640px; line-height: 1.7; font-size: 20px; color: #bbb; }
+#overlay p.controls { font-size: 15px; color: #888; }
+
+#startBtn { font-size: 28px; letter-spacing: .1em; padding: 18px 48px; color: #fff; background: #0a0a0a; border: 3px solid #fff; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+#startBtn:hover:not(:disabled) { background: #7a0000; border-color: #ff3b3b; box-shadow: 0 0 24px #7a0000, inset 0 0 12px #000; animation: shake .25s infinite; }
+#startBtn:disabled { opacity: .4; cursor: default; }
+kbd { border: 1px solid #888; padding: 1px 7px; border-radius: 3px; }
+
+@keyframes jitter { 0%, 92%, 100% { transform: none; } 93% { transform: translate(3px, -2px); } 95% { transform: translate(-4px, 1px); } 97% { transform: translate(2px, 2px); } }
+@keyframes shake { 0% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, -2px); } 100% { transform: translate(0, 0); } }
+
+#pause { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+#pause.hidden { display: none; }
+#pause h2 { margin: 0 0 8px; font-size: 40px; letter-spacing: .1em; color: #eee; }
+#pause label { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(420px, 86vw); font-size: 18px; color: #bbb; }
+#pause label.chk { justify-content: flex-start; }
+#pause input[type=range] { width: 200px; accent-color: #b00000; }
+#pause button, #settingsBtn { font-family: inherit; font-size: 20px; letter-spacing: .1em; padding: 10px 34px; color: #fff; background: #0a0a0a; border: 2px solid #fff; cursor: pointer; }
+#pause button:hover, #settingsBtn:hover { background: #7a0000; border-color: #ff3b3b; }
+#pause p.controls { font-size: 14px; color: #888; margin: 6px 0 0; }
+#settingsBtn.minor { font-size: 16px; padding: 8px 24px; border-color: #666; color: #aaa; }
+#subs { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); z-index: 5; padding: 4px 14px; background: rgba(0,0,0,.65); color: #ddd; font-size: 20px; letter-spacing: .06em; pointer-events: none; display: none; }
+body:not(.playing) #subs { display: none !important; }
+
+#touch { display: none; position: fixed; left: 0; right: 0; bottom: 18px; z-index: 6; justify-content: space-between; align-items: flex-end; padding: 0 22px; pointer-events: none; }
+#touch button { pointer-events: auto; touch-action: none; font-family: inherit; font-size: 20px; letter-spacing: .08em; color: #fff; background: rgba(10,10,10,.6); border: 2px solid #aaa; border-radius: 50%; width: 92px; height: 92px; }
+#touch button#tFlash { width: 60px; height: 60px; }
+#touch button:active { background: rgba(122,0,0,.8); border-color: #ff3b3b; }
+@media (pointer: coarse) { body.playing #touch { display: flex; } body.playing #hint { display: none; } }
+
+/* crosshair replaces the mouse cursor while playing */
+#crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: rgba(235,235,235,.75); box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; display: none; z-index: 5; }
+body.playing #crosshair { display: block; }
+body.playing, body.playing canvas { cursor: none; }
+body.playing #pause:not(.hidden), body.playing #pause:not(.hidden) * { cursor: default; }
+body.playing #pause:not(.hidden) button { cursor: pointer; }
+
+#zonecard { position: fixed; left: 0; right: 0; top: 38%; text-align: center; font-size: clamp(36px, 8vw, 84px); letter-spacing: .25em; color: #e8e8e8;
+  text-shadow: 0 0 18px rgba(255,255,255,.35); opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 6; }
+#zonecard.show { opacity: 1; }
+
+/* fourth-wall overlays: never intercept input */
+#fakeerr { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); padding: 8px 18px; font-family: monospace; font-size: 15px; color: #ffb4b4;
+  background: rgba(20,0,0,.82); border: 1px solid #a33; pointer-events: none; display: none; z-index: 7; }
+#fakeerr.show { display: block; }
+#ghostsay { position: fixed; left: 0; right: 0; bottom: 22%; text-align: center; font-size: 26px; letter-spacing: .12em; color: #c33;
+  text-shadow: 0 0 10px #000; opacity: 0; transition: opacity .8s; pointer-events: none; z-index: 6; }
+#ghostsay.show { opacity: .9; }

@@ -1,0 +1,356 @@
+{
+  "contacts": [
+    {
+      "object": "02_WaitingRoomShell.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "04_NightReceptionCounter.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "06_ThreeLinkedWaitingSeats.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "06_ThreeLinkedWaitingSeats.002",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "06_ThreeLinkedWaitingSeats.003",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "06_ThreeLinkedWaitingSeats.004",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "07_TwoLinkedWaitingSeats.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "09_TicketPedestal.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "10_MagazinePocketRack.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "11_CompactDrinkVending.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "15_AfterHoursEntrance.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "17_SlotWasteBin.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "17_SlotWasteBin.002",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "19_HandGelStand.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "21_WaitingSideTable.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "21_WaitingSideTable.002",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "22_EntranceRibbedMat.001",
+      "kind": "floor",
+      "bottom_z_m": 0.10000000149011612,
+      "support_z_m": 0.1,
+      "gap_m": 1.4901161138336505e-09,
+      "ok": true
+    },
+    {
+      "object": "14_DarkCorridorOpening.001",
+      "kind": "corridor ground",
+      "bottom_z_m": 0.0,
+      "support_z_m": 0,
+      "gap_m": 0.0,
+      "ok": true
+    },
+    {
+      "object": "05_LitReceptionWindow.001",
+      "kind": "countertop",
+      "bottom_z_m": 1.100000023841858,
+      "support_z_m": 1.1,
+      "gap_m": 2.3841857821338408e-08,
+      "ok": true
+    },
+    {
+      "object": "20_FormsClipboard.001",
+      "kind": "window sill",
+      "bottom_z_m": 1.149999976158142,
+      "support_z_m": 1.15,
+      "gap_m": -2.3841857821338408e-08,
+      "ok": true
+    }
+  ],
+  "clearances": [
+    {
+      "object": "12_GrilleFluorescent.001",
+      "kind": "ceiling fixture top",
+      "gap_m": 9.536743172944284e-08,
+      "ok": true
+    },
+    {
+      "object": "12_GrilleFluorescent.002",
+      "kind": "ceiling fixture top",
+      "gap_m": 9.536743172944284e-08,
+      "ok": true
+    },
+    {
+      "object": "12_GrilleFluorescent.003",
+      "kind": "ceiling fixture top",
+      "gap_m": 9.536743172944284e-08,
+      "ok": true
+    },
+    {
+      "object": "13_DarkGrilleFluorescent.001",
+      "kind": "ceiling fixture top",
+      "gap_m": 9.536743172944284e-08,
+      "ok": true
+    }
+  ],
+  "component_aabb_pair_checks": [
+    {
+      "a": "06_ThreeLinkedWaitingSeats.001",
+      "b": "06_ThreeLinkedWaitingSeats.002",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.003",
+      "b": "06_ThreeLinkedWaitingSeats.004",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.001",
+      "b": "21_WaitingSideTable.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.002",
+      "b": "10_MagazinePocketRack.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.002",
+      "b": "21_WaitingSideTable.002",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.004",
+      "b": "21_WaitingSideTable.002",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.004",
+      "b": "07_TwoLinkedWaitingSeats.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.003",
+      "b": "11_CompactDrinkVending.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "06_ThreeLinkedWaitingSeats.003",
+      "b": "17_SlotWasteBin.002",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "04_NightReceptionCounter.001",
+      "b": "09_TicketPedestal.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "04_NightReceptionCounter.001",
+      "b": "17_SlotWasteBin.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "05_LitReceptionWindow.001",
+      "b": "20_FormsClipboard.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "19_HandGelStand.001",
+      "b": "22_EntranceRibbedMat.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "15_AfterHoursEntrance.001",
+      "b": "22_EntranceRibbedMat.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "07_TwoLinkedWaitingSeats.001",
+      "b": "02_WaitingRoomShell.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    },
+    {
+      "a": "11_CompactDrinkVending.001",
+      "b": "02_WaitingRoomShell.001",
+      "overlapping_component_aabbs": [],
+      "ok": true
+    }
+  ],
+  "emission_surface_ray_checks": [
+    {
+      "object": "12_GrilleFluorescent.001",
+      "ray_local_origin": [
+        0.16,
+        0.07,
+        -0.1
+      ],
+      "ray_local_direction": [
+        0,
+        0,
+        1
+      ],
+      "first_visible_material": "PSX_light",
+      "ok": true
+    },
+    {
+      "object": "12_GrilleFluorescent.002",
+      "ray_local_origin": [
+        0.16,
+        0.07,
+        -0.1
+      ],
+      "ray_local_direction": [
+        0,
+        0,
+        1
+      ],
+      "first_visible_material": "PSX_light",
+      "ok": true
+    },
+    {
+      "object": "12_GrilleFluorescent.003",
+      "ray_local_origin": [
+        0.16,
+        0.07,
+        -0.1
+      ],
+      "ray_local_direction": [
+        0,
+        0,
+        1
+      ],
+      "first_visible_material": "PSX_light",
+      "ok": true
+    },
+    {
+      "object": "13_DarkGrilleFluorescent.001",
+      "ray_local_origin": [
+        0.16,
+        0.07,
+        -0.1
+      ],
+      "ray_local_direction": [
+        0,
+        0,
+        1
+      ],
+      "first_visible_material": "PSX_dim",
+      "ok": true
+    }
+  ],
+  "all_pass": true,
+  "limits": [
+    "Selected close/support relationships only.",
+    "Disconnected component AABB overlaps are conservative; no exhaustive triangle collision test.",
+    "Intentional structural joints and meshes within a single part are not treated as defects."
+  ]
+}

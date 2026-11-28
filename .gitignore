@@ -1,0 +1,4 @@
+*.crdownload
+_shots/
+_*.html
+node_modules/
