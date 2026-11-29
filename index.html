@@ -25,7 +25,7 @@
 <div id="hint">Hold <kbd>W</kbd> to walk &nbsp; Press <kbd>S</kbd> to turn around &nbsp; <kbd>F</kbd> flashlight</div>
 <div id="overlay">
   <h1 id="title">THE ENDLESS HALLWAY</h1>
-  <p id="msg">You are trapped in a looping hotel corridor. Reality is shifting. If you spot anything out of place, like a changed door, a missing light, or a shadow, you must turn back immediately. Trust your eyes. Survive the loop.</p>
+  <p id="msg">You are trapped in a looping hotel corridor. Reality is shifting. If you spot anything out of place, turn back immediately. But watch the floor signs — if a sign says INVERTED, the rules flip. Trust your eyes. Survive the loop.</p>
   <p class="controls" id="controls">Hold <kbd>W</kbd> to walk forward. Press <kbd>S</kbd> to turn back. <kbd>F</kbd> flashlight. Mouse to look around. <kbd>Esc</kbd> to pause.</p>
   <p class="controls" id="stats"></p>
   <button id="startBtn" disabled>LOADING...</button>
@@ -44,6 +44,7 @@
   <label>Brightness <input type="range" id="brightness" min="60" max="220" value="100"></label>
   <label>Mouse sensitivity <input type="range" id="sens" min="20" max="300" value="100"></label>
   <label class="chk"><input type="checkbox" id="subsOn" checked> Subtitles for sounds</label>
+  <label class="chk"><input type="checkbox" id="photoOn"> Photosensitivity mode (no flicker/strobe, gentler scare)</label>
   <button id="resumeBtn">RESUME</button>
   <p class="controls"><kbd>Esc</kbd> pause &nbsp; <kbd>F</kbd> flashlight &nbsp; Mouse: look around</p>
 </div>

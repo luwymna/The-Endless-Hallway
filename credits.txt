@@ -1,0 +1,48 @@
+The Endless Hallway
+Credits
+
+Textures
+  Kenney - Retro Textures: Liminal (v1.0)
+  https://kenney.nl - License: CC0 1.0 (public domain)
+  Credit is not required, but is given with thanks.
+
+  Screaming Brain Studios - Noise Texture Pack (128x128)
+  https://screamingbrainstudios.itch.io - License: CC0 / Public Domain
+  Credit is not required, but is given with thanks.
+
+3D model
+  "The Wrapper V2" (MonsterPSX.fbx)
+  Author: Codyanka
+  https://codyanka.itch.io/the-wrapped
+  License: CC0 — public domain. Commercial use, modification and redistribution allowed. No credit required.
+
+Audio
+  ding.mp3 - Sound effect: Bright Elevator Arrival Ding 12 by SFXMint (CC0) - https://sfxmint.com/sounds/office-elevator-12
+
+  fail.wav - Violin Scare by SirBedlam -- https://freesound.org/s/393824/ -- License: Attribution 3.0
+
+  footstep.wav - Footstep_Wood.wav by FallujahQc -- https://freesound.org/s/403170/ -- License: Attribution 3.0
+  intro.mp3 - Quarter-hour Westminster chimes by nightcustard -- https://freesound.org/s/620591/ -- License: Attribution 4.0
+
+  heartbeat.wav - Sound effect: Heartbeat Flashback Transition 08 by SFXMint (CC0) - https://sfxmint.com/sounds/flashback-transition-08
+
+  jumpscare1.wav - Piano Jump Scare Stinger by TheSoundFXGuy_YT -- https://freesound.org/s/534218/ -- License: Attribution 4.0
+
+  jumpscare2.mp3 - Jumpscare 1 by zombyKlr -- https://freesound.org/s/712416/ -- License: Creative Commons 0
+
+  knock.wav - Knocking (1).wav by awrecording.it -- https://freesound.org/s/501705/ -- License: Attribution 4.0
+
+  muffled.wav - horror piano.wav by zagi2 -- https://freesound.org/s/223677/ -- License: Attribution NonCommercial 4.0
+
+  ringing.wav - Doorbell ringing - Close [d15].wav by v23 -- https://freesound.org/s/440870/ -- License: Creative Commons 0
+
+  static.mp3 - Radio Static 1.mp3 by Sokol_Soundworks -- https://freesound.org/s/478566/ -- License: Attribution 4.0
+
+  turnaround.wav - abrupt whoosh by Krabby - https://soundfactory.ai/abrupt-whoosh/
+
+  whisper.wav - Ghost Whispers by Litruv -- https://freesound.org/s/175944/ -- License: Creative Commons 0
+
+Font
+  HOME VIDEO FONT - designed by GGBotNet https://ggbot.itch.io/home-video-font, This Font Software is licensed under the Creative Commons Zero v1.0 Universal.
+
+Thanks for playing.

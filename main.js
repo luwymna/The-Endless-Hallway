@@ -425,11 +425,13 @@
   function triggerJumpScare() {
     scare.t = 0;
     scare.dur = SCARE_DURATION;
-    scare.power = 0.2;
-    scare.style = SCARE_STYLES[Math.floor(Math.random() * SCARE_STYLES.length)];
+    scare.power = save.photo ? 0.03 : 0.2;
+    const styles = save.photo ? ['lunge', 'rise'] : SCARE_STYLES;
+    scare.style = styles[Math.floor(Math.random() * styles.length)];
     scare.side = (Math.random() < 0.5 ? -1 : 1) * 0.35;
     scareRoot.visible = true;
-    Audio3.play('jumpscare2');
+    if (save.photo) Audio3.play('jumpscare1', { volume: 0.35 });
+    else Audio3.play('jumpscare2');
   }
 
   // Fake-out: a short, quiet flash of the Wrapper off to the side. Costs nothing.
@@ -437,11 +439,11 @@
     if (scare.t < scare.dur) return;
     scare.t = 0;
     scare.dur = 0.35;
-    scare.power = 0.04;
+    scare.power = save.photo ? 0.01 : 0.04;
     scare.style = 'fake';
     scare.side = (Math.random() < 0.5 ? -1 : 1) * 0.6;
     scareRoot.visible = true;
-    Audio3.play('jumpscare1', { volume: 0.25 });
+    Audio3.play('jumpscare1', { volume: save.photo ? 0.12 : 0.25 });
   }
 
   // Returns the camera shake offset for this frame and animates the wrapper.
@@ -449,23 +451,31 @@
     if (scare.t >= scare.dur) { scareRoot.visible = false; return null; }
     scare.t += dt;
     const k = Math.min(1, scare.t / scare.dur);
-    const slam = Math.min(1, scare.t / 0.12);             // lunges in during the first 0.12s
-    let dist = 2.6 - 1.5 * slam - 0.3 * k;                // 2.6m -> 1.1m, then creeps closer
-    let fade = k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2;
+    const slam = save.photo ? Math.min(1, scare.t / 0.6) : Math.min(1, scare.t / 0.12);
+    let dist = save.photo ? 2.8 - 0.8 * slam - 0.2 * k : 2.6 - 1.5 * slam - 0.3 * k;
+    let fade = k < 0.8 ? (save.photo ? Math.min(1, scare.t / 0.3) : 1) : 1 - (k - 0.8) / 0.2;
     let sx = 0, rise = 0;
-    if (scare.style === 'rise') { rise = (1 - Math.min(1, scare.t / 0.35)) * -FIG_H * SCARE_SCALE; sx = scare.side * 0.4; }
-    else if (scare.style === 'strobe') { fade *= Math.sin(scare.t * 38) > -0.15 ? 1 : 0; sx = scare.side * Math.sin(scare.t * 9); }
+    if (scare.style === 'rise') {
+      const riseDur = save.photo ? 0.6 : 0.35;
+      rise = (1 - Math.min(1, scare.t / riseDur)) * -FIG_H * SCARE_SCALE;
+      sx = scare.side * 0.4;
+    }
+    else if (scare.style === 'strobe') {
+      if (!save.photo) fade *= Math.sin(scare.t * 38) > -0.15 ? 1 : 0;
+      sx = scare.side * (save.photo ? 0.4 : Math.sin(scare.t * 9));
+    }
     else if (scare.style === 'fake') { dist = 3.4; fade = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3; sx = scare.side * 1.5; }
     const halfH = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const full = FIG_H * SCARE_SCALE;
     scareHolder.scale.setScalar(SCARE_SCALE);
-    scareHolder.position.set(sx, scare.style === 'fake' ? -camera.position.y : 0.7 * halfH - full + rise, -dist);   // head stays in the upper part of the view
-    scareHolder.rotation.y = Math.sin(scare.t * 35) * 0.12;
+    scareHolder.position.set(sx, scare.style === 'fake' ? -camera.position.y : 0.7 * halfH - full + rise, -dist);
+    scareHolder.rotation.y = save.photo ? 0 : Math.sin(scare.t * 35) * 0.12;
     scareHolder.traverse(o => { if (o.isMesh) o.material.opacity = fade; });
-    scareBackdrop.material.opacity = (scare.style === 'fake' ? 0.25 : 0.9) * fade;
+    scareBackdrop.material.opacity = (scare.style === 'fake' ? 0.25 : (save.photo ? 0.45 : 0.9)) * fade;
     scareRoot.position.copy(camera.position);
     scareRoot.quaternion.copy(camera.quaternion);
     const s = scare.power * (1 - k * 0.6);
+    if (save.photo) return { x: (Math.random() - 0.5) * s * 0.3, y: (Math.random() - 0.5) * s * 0.3, r: 0 };
     return { x: (Math.random() - 0.5) * s, y: (Math.random() - 0.5) * s, r: (Math.random() - 0.5) * s * 0.6 };
   }
 
@@ -663,6 +673,7 @@
 
   // ---- floor sign: one canvas texture and material, redrawn each round ----
   let floorNo = 0;
+  let isInverted = false;
   const signCanvas = document.createElement('canvas');
   signCanvas.width = 320; signCanvas.height = 128;
   const signTex = new THREE.CanvasTexture(signCanvas);
@@ -671,15 +682,29 @@
   const signGeo = new THREE.PlaneGeometry(1.25, 0.5);
   function drawSign() {
     const g = signCanvas.getContext('2d');
-    g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, 320, 128);
-    g.strokeStyle = '#d8d8d8'; g.lineWidth = 6; g.strokeRect(6, 6, 308, 116);
-    g.fillStyle = '#e8e8e8'; g.font = '56px HomeVideo, monospace';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('FLOOR ' + floorNo, 160, 68);
+    if (isInverted) {
+      g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, 320, 128);
+      g.strokeStyle = '#8a0000'; g.lineWidth = 8; g.strokeRect(6, 6, 308, 116);
+      g.strokeStyle = '#c41a1a'; g.lineWidth = 2; g.strokeRect(12, 12, 296, 104);
+      let px = 46;
+      do { g.font = 'bold ' + px + 'px HomeVideo, monospace'; } while (g.measureText('INVERTED').width > 280 && --px > 20);
+      g.fillStyle = '#8a0000';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('INVERTED', 160, 64);
+    } else {
+      g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, 320, 128);
+      g.strokeStyle = '#d8d8d8'; g.lineWidth = 6; g.strokeRect(6, 6, 308, 116);
+      g.fillStyle = '#e8e8e8'; g.font = '56px HomeVideo, monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('FLOOR ' + floorNo, 160, 68);
+    }
     signTex.needsUpdate = true;
   }
   drawSign();
-  if (document.fonts && document.fonts.load) document.fonts.load('56px HomeVideo').then(drawSign);
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('56px HomeVideo').then(drawSign);
+    document.fonts.load('bold 46px HomeVideo').then(drawSign);
+  }
 
   const EXIT_MAT = (function () {
     const c = document.createElement('canvas'); c.width = 256; c.height = 192;
@@ -695,7 +720,8 @@
   const NOTES = [
     'IF IT FEELS|WRONG, TURN BACK', "DON'T TRUST|THE LIGHTS", 'I COUNTED 7 FLOORS|WE GO DOWN',
     'IT WAITS AT|THE END', 'THE DOORS ARE|NEVER THE SAME', "DON'T ANSWER|THE KNOCKING",
-    'IT WHISPERS|WHEN YOU WALK', 'FLOOR 0 IS|THE WAY OUT', 'NORMAL? KEEP WALKING.|WRONG? RUN BACK.', 'I WAS HERE|BEFORE'
+    'IT WHISPERS|WHEN YOU WALK', 'FLOOR 0 IS|THE WAY OUT', 'NORMAL? KEEP WALKING.|WRONG? RUN BACK.', 'I WAS HERE|BEFORE',
+    'IF THE SIGN SAYS|INVERTED: FLIP RULES'
   ];
   const noteGeo = new THREE.PlaneGeometry(0.62, 0.42);
   const NOTE_MATS = NOTES.map(txt => {
@@ -1088,6 +1114,7 @@
     }
     const signSide = cfg.mirror ? 1 : -1;
     refs.sign = add(signGeo, signMat, signSide * (Wd / 2 - 0.03), 1.9, -5.6, -signSide * Math.PI / 2);
+    add(signGeo, signMat, -signSide * (Wd / 2 - 0.03), 1.9, -5.6, signSide * Math.PI / 2);
     const NV = cfg.visSegs || NT, endZ0 = -NV * SEG, chEnd = ceilAt(cfg, NV - 1);
     if (!cfg.escape) {
       const n = Math.random() < 0.5 ? 1 : 2;
@@ -1416,6 +1443,7 @@
       apply(cfg) { cfg.decor.exitSign = 'flicker'; cfg.state.t = 0; },
       update(dt, c) {
         const st = c.cfg.state, sg = c.refs.exitSign; if (!sg) return;
+        if (save.photo) { sg.visible = true; if (sg.material) sg.material.opacity = 0.35; return; }
         st.t -= dt; if (st.t <= 0) { st.t = 0.05 + Math.random() * 0.35; sg.visible = Math.random() > 0.4; }
       } },
     { name: 'Rules poster typo', difficulty: 3, weight: 1.3, apply(cfg) { cfg.decor.rules = 1 + Math.floor(Math.random() * RULES_TYPOS.length); } },
@@ -1656,6 +1684,9 @@
   const $ = id => document.getElementById(id);
   let learnedSides = null;   // door side pattern seen in the first normal hallway
   let escapeMode = false, gameState = 'MENU', lives, normalsDone, anomaliesDone, current, dir, pauseT = 0, walkT = 0, flicker = false, tiltOn = false, tiltCur = 0, reveal = false;
+  let roundsSinceInverted = 0, nextInvertedGap = 3;
+  window.setInverted = v => { isInverted = !!v; drawSign(); };
+  window.isInverted = () => isInverted;
 
   function say(text, color) { const f = $('feedback'); f.textContent = text; f.style.color = color || '#ddd'; }
   function updateHud() {
@@ -1723,7 +1754,20 @@
     if (current) { current.apply(cfg); activeAnom = current; }
     flicker = cfg.lights === 'flicker';
     tiltOn = cfg.tilt; tiltCur = 0; reveal = false;
-    floorNo = escapeMode ? 0 : 7 - Math.round((normalsDone + anomaliesDone) * 6 / (2 * NEED - 1));   // counts down 7 -> 1, then the exit hallway is floor 0
+    const totalRounds = normalsDone + anomaliesDone;
+    if (escapeMode) {
+      isInverted = false;
+    } else if (PARAMS.has('inverted')) {
+      isInverted = true;
+    } else if (totalRounds >= 2 && roundsSinceInverted >= nextInvertedGap) {
+      isInverted = true;
+      roundsSinceInverted = 0;
+      nextInvertedGap = 3 + Math.floor(Math.random() * 3);
+    } else {
+      isInverted = false;
+      roundsSinceInverted++;
+    }
+    floorNo = escapeMode ? 0 : 7 - Math.round(totalRounds * 6 / (2 * NEED - 1));   // counts down 7 -> 1, then the exit hallway is floor 0
     drawSign();
     if (cfg.lights === 'off') say('The lights are out. Press F for your flashlight.', '#ddd');
     if (escapeMode) say('Floor 0. The exit is at the far end.', '#7dffa0');
@@ -1749,20 +1793,29 @@
     startAnomalyAudio(null);
     if (activeAnom && activeAnom.stop) activeAnom.stop(ctx);
     const hadAnomaly = current !== null;
-    const correct = turnedBack === hadAnomaly;
+    const expectedTurnBack = isInverted ? !hadAnomaly : hadAnomaly;
+    const correct = turnedBack === expectedTurnBack;
     if (correct) {
       Audio3.play('success');
       if (hadAnomaly) {
-        anomaliesDone++; say('Correct: ' + current.name + '.', '#4ade80');
+        anomaliesDone++;
+        say(isInverted ? 'Correct: ' + current.name + ' (Inverted: kept walking).' : 'Correct: ' + current.name + '.', '#4ade80');
         if (!current.blur && save.unlocked.indexOf(current.name) < 0) { save.unlocked.push(current.name); writeSave(); }
       }
-      else { normalsDone++; say('Correct. It was normal.', '#4ade80'); }
+      else {
+        normalsDone++;
+        say(isInverted ? 'Correct: It was normal (Inverted: turned back).' : 'Correct. It was normal.', '#4ade80');
+      }
       pauseT = 1.3;
     } else {
       lives--;
-      run.last = { missed: hadAnomaly, name: hadAnomaly ? current.name : '' };
+      run.last = { missed: hadAnomaly, name: hadAnomaly ? current.name : '', inverted: isInverted };
       triggerJumpScare();
-      say(hadAnomaly ? 'You missed it: ' + current.name + '!' : 'Nothing was wrong!', '#f87171');
+      if (isInverted) {
+        say(hadAnomaly ? 'Inverted! You should have kept walking: ' + current.name + '!' : 'Inverted! Normal hallway meant turn back!', '#f87171');
+      } else {
+        say(hadAnomaly ? 'You missed it: ' + current.name + '!' : 'Nothing was wrong!', '#f87171');
+      }
       pauseT = SCARE_DURATION + 0.3;
       if (hadAnomaly) { pauseT = SCARE_DURATION + 2.2; reveal = true; }   // after the scare, leave the anomaly in view
     }
@@ -1794,6 +1847,10 @@
     }
     if (run.backs === 0) return { id: 'neverback', title: 'NEVER TURNED BACK', msg: 'You walked to the end of every hallway you were given.<br>Nobody ever told you that you could go back. Nobody had to.' };
     const l = run.last;
+    if (l && l.inverted) {
+      if (l.missed) return { id: 'dead', title: 'GAME OVER', msg: 'The sign said INVERTED.<br>You spotted ' + l.name.toUpperCase() + ', but instinct made you turn back.<br>When inverted, you must keep walking.' };
+      return { id: 'dead', title: 'GAME OVER', msg: 'The sign said INVERTED.<br>The corridor was safe, but you kept walking instead of turning back.<br>When inverted, normal means turn back.' };
+    }
     if (l && l.missed) return { id: 'dead', title: 'GAME OVER', msg: 'You missed: ' + l.name.toUpperCase() + '.<br>' + (DEATH_LINES[l.name] || 'It was right there. It watched you walk past.') };
     return { id: 'dead', title: 'GAME OVER', msg: 'There was nothing wrong.<br>You ran from an empty hallway. Now it knows you are afraid.' };
   }
@@ -1819,6 +1876,7 @@
     document.body.classList.add('playing');
     lives = MAX_LIVES; normalsDone = +PARAMS.get('round') || 0; anomaliesDone = 0;
     run.torch = false; run.backs = 0; run.last = null; run.perc = false; run.percAt = 2 + Math.floor(Math.random() * 7);
+    isInverted = false; roundsSinceInverted = 0; nextInvertedGap = 2 + Math.floor(Math.random() * 3);
     rollBaseline();
     save.plays++; writeSave(); ghostSays();
     Audio3.unlock();
@@ -1850,7 +1908,7 @@
 
   // ---- settings (saved) and pause ----
   const SAVE_KEY = 'hallway.save.v1';
-  const save = Object.assign({ best: 0, unlocked: [], vol: 80, steps: 50, bright: 100, sens: 100, subs: true, plays: 0, bestRun: 0, tapes: [], endings: [] },
+  const save = Object.assign({ best: 0, unlocked: [], vol: 80, steps: 50, bright: 100, sens: 100, subs: true, photo: false, plays: 0, bestRun: 0, tapes: [], endings: [] },
     (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })());
   function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
   function applySettings() {
@@ -1861,6 +1919,12 @@
     sens = save.sens / 100;
     subsOn = save.subs;
     if (!subsOn) $('subs').style.display = 'none';
+    if (save.photo) document.body.classList.add('photosensitive');
+    else document.body.classList.remove('photosensitive');
+    if (save.photo && flicker && gameState === 'PLAYING') {
+      lights.forEach((pl, i) => { pl.intensity = (i % 2 === 0) ? 0.35 : 0.15; });
+      ambient.intensity = 0.35;
+    }
   }
   [['volMaster', 'vol'], ['volSteps', 'steps'], ['brightness', 'bright'], ['sens', 'sens']].forEach(([id, key]) => {
     const el = $(id);
@@ -1869,6 +1933,10 @@
   });
   $('subsOn').checked = save.subs;
   $('subsOn').addEventListener('change', () => { save.subs = $('subsOn').checked; applySettings(); writeSave(); });
+  if ($('photoOn')) {
+    $('photoOn').checked = !!save.photo;
+    $('photoOn').addEventListener('change', () => { save.photo = $('photoOn').checked; applySettings(); writeSave(); });
+  }
 
   let paused = false, pauseFromMenu = false;
   function openPause(fromMenu) {
@@ -2029,12 +2097,17 @@
     if (subT > 0 && (subT -= dt) <= 0) $('subs').style.display = 'none';
 
     if (flicker && gameState === 'PLAYING') {
-      flickerT -= dt;
-      if (flickerT <= 0) {
-        flickerT = 0.04 + Math.random() * 0.18;
-        const bright = Math.random() > 0.35;
-        lights.forEach((pl, i) => { pl.intensity = bright && (i % 2 === 0 || Math.random() > 0.3) ? 1.1 : 0.05; });
-        ambient.intensity = bright ? 0.7 : 0.25;
+      if (save.photo) {
+        lights.forEach((pl, i) => { pl.intensity = (i % 2 === 0) ? 0.35 : 0.15; });
+        ambient.intensity = 0.35;
+      } else {
+        flickerT -= dt;
+        if (flickerT <= 0) {
+          flickerT = 0.04 + Math.random() * 0.18;
+          const bright = Math.random() > 0.35;
+          lights.forEach((pl, i) => { pl.intensity = bright && (i % 2 === 0 || Math.random() > 0.3) ? 1.1 : 0.05; });
+          ambient.intensity = bright ? 0.7 : 0.25;
+        }
       }
     }
 

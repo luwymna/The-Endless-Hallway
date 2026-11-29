@@ -34,8 +34,11 @@ kbd { border: 1px solid #888; padding: 1px 7px; border-radius: 3px; }
 #pause { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
 #pause.hidden { display: none; }
 #pause h2 { margin: 0 0 8px; font-size: 40px; letter-spacing: .1em; color: #eee; }
-#pause label { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(420px, 86vw); font-size: 18px; color: #bbb; }
-#pause label.chk { justify-content: flex-start; }
+#pause label { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(440px, 88vw); font-size: 18px; color: #bbb; }
+#pause label.chk { justify-content: flex-start; gap: 12px; font-size: 15px; cursor: pointer; }
+#pause input[type=checkbox] { width: 18px; height: 18px; accent-color: #b00000; cursor: pointer; flex-shrink: 0; }
+body.photosensitive #overlay h1 { animation: none; text-shadow: 2px 0 #7a0000, -2px 0 #003a5c; }
+body.photosensitive #startBtn:hover { animation: none; }
 #pause input[type=range] { width: 200px; accent-color: #b00000; }
 #pause button, #settingsBtn { font-family: inherit; font-size: 20px; letter-spacing: .1em; padding: 10px 34px; color: #fff; background: #0a0a0a; border: 2px solid #fff; cursor: pointer; }
 #pause button:hover, #settingsBtn:hover { background: #7a0000; border-color: #ff3b3b; }
